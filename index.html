@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Night of Dawud Planner</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div id="app">
+  <!-- Header -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="ornament"></div>
+        <h1>Night of Dawud</h1>
+      </div>
+      <div class="actions" id="headerActions"></div>
+    </div>
+    <canvas class="texture" width="1200" height="26"></canvas>
+  </header>
+
+  <!-- Search panel -->
+  <section class="panel" id="searchPanel">
+    <div class="panel-title">Location &amp; planning settings</div>
+    <div class="grid">
+      <div class="field">
+        <label>Country / territory</label>
+        <div class="searchable-combo" id="countryCombo"></div>
+      </div>
+      <div class="field">
+        <label>City</label>
+        <div class="searchable-combo" id="cityCombo"></div>
+      </div>
+      <div class="field">
+        <label>Prayer calculation method</label>
+        <select id="methodCombo"></select>
+        <div class="method-info" id="methodInfo"></div>
+      </div>
+      <div class="field actions-col">
+        <button class="btn accent" id="fetchBtn">Fetch prayer times</button>
+        <button class="btn" id="recalcBtn" disabled>Recalculate plan</button>
+        <button class="btn" id="customBtn">Custom Model Maker</button>
+        <button class="btn" id="compareBtn">Compare 5 locations</button>
+      </div>
+      <div class="field" id="travelField">
+        <label>Mosque travel (one way)</label>
+        <div class="spin-row">
+          <input type="number" id="travelMinutes" value="10" min="0" max="90" />
+          <span class="unit">min</span>
+        </div>
+      </div>
+      <div class="field" id="sleepField">
+        <label>Sleep planning</label>
+        <div class="spin-row">
+          <span class="label">Fall asleep </span>
+          <input type="number" id="sleepLatency" value="10" min="0" max="60" />
+          <span class="label">m &nbsp; Cycle </span>
+          <input type="number" id="sleepCycle" value="90" min="60" max="120" step="5" />
+          <span class="label">m</span>
+        </div>
+      </div>
+      <div class="field full">
+        <label style="font-weight:bold;">Prayer routine</label>
+        <div class="prayer-row" id="maghribRow"></div>
+        <div class="prayer-row" id="ishaRow"></div>
+      </div>
+      <div class="field full">
+        <div class="status" id="status">Ready.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Day picker -->
+  <section class="panel" id="dayPicker">
+    <div class="bar">
+      <button class="nav" id="weekPrev">‹ Week</button>
+      <div class="days" id="daysHolder"></div>
+      <button class="nav" id="weekNext">Week ›</button>
+      <button class="nav" id="goToday">Today</button>
+      <button class="btn accent" id="openCalendar">Calendar</button>
+    </div>
+  </section>
+
+  <!-- Fixed prayer strip -->
+  <section class="panel" id="prayerStrip">
+    <div class="top">
+      <span class="label">Prayer times</span>
+      <span class="date" id="fixedDate"></span>
+    </div>
+    <div class="row" id="prayerCells"></div>
+  </section>
+
+  <!-- Legend -->
+  <section class="legend" id="legend">
+    <span class="t">Legend:</span>
+    <div class="items"></div>
+  </section>
+
+  <!-- Notebook / tabs -->
+  <div class="notebook-wrap">
+    <div class="tabs">
+      <button class="tab active" data-tab="dashboard">Dashboard</button>
+      <button class="tab" data-tab="models">All Models</button>
+      <button class="tab" data-tab="comparison">Comparison</button>
+    </div>
+
+    <!-- Dashboard (scrollable) -->
+    <div class="tab-panel active" id="panelDashboard">
+      <div class="scrollarea">
+        <div class="scroll-inner" id="dashboardContent"></div>
+      </div>
+    </div>
+
+    <!-- All Models -->
+    <div class="tab-panel" id="panelModels">
+      <div class="models-header">
+        <h2>All models — one screen</h2>
+        <p class="sub">Hover a segment for its exact type, time and duration.</p>
+        <button class="btn" id="editCustomBtn">Edit custom model</button>
+      </div>
+      <div class="models-grid" id="modelsGrid"></div>
+    </div>
+
+    <!-- Comparison -->
+    <div class="tab-panel" id="panelComparison">
+      <div class="models-header">
+        <h2>Detailed model comparison</h2>
+        <button class="btn accent" id="compare5Btn">Compare 5 locations</button>
+      </div>
+      <div class="table-wrap" id="comparisonTable"></div>
+      <div class="info-box">
+        <p>Mosque timing rule: travel TO the mosque uses the adhan→iqama window. Return travel is after prayer. The comparison uses the same Maghrib→next-Fajr night for every model.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Custom Model Maker dialog -->
+<div id="customDialog" class="dialog" style="display:none;">
+  <div class="dialog-content">
+    <div class="dialog-header">
+      <h2>Custom Model Maker</h2>
+    </div>
+    <div class="dialog-body">
+      <p>Prayer times are fixed points. Click empty timeline space to add a split. Click a split point and choose what the segment on its LEFT and RIGHT is.</p>
+      <div class="option-bar">
+        <label style="font-weight:bold;">Optional routine points:</label>
+        <label class="checkbox"><input type="checkbox" id="cmIqama" checked /> Iqama</label>
+        <label class="checkbox"><input type="checkbox" id="cmTravel" checked /> Travel points</label>
+        <div style="margin-left:auto;">
+          <label>Model name</label>
+          <input type="text" id="cmName" value="My custom model" />
+        </div>
+      </div>
+      <div class="cm-body">
+        <div class="cm-timeline-wrap">
+          <canvas id="cmCanvas" width="900" height="340"></canvas>
+        </div>
+        <div class="cm-editor">
+          <div class="lbl">Selected point</div>
+          <div id="cmSelectedLabel">Click a point</div>
+          <div id="cmTimeLabel"></div>
+          <div class="lbl">LEFT segment</div>
+          <select id="cmLeftCombo" disabled></select>
+          <div class="lbl">RIGHT segment</div>
+          <select id="cmRightCombo" disabled></select>
+          <p class="help">Gold points are fixed prayer/routine markers. White points are custom splits and can be dragged.</p>
+        </div>
+      </div>
+    </div>
+    <div class="dialog-footer">
+      <button class="btn" id="cmDelete">Delete selected split</button>
+      <button class="btn" id="cmClear">Remove custom model</button>
+      <button class="btn accent" id="cmSave">Save custom model</button>
+    </div>
+  </div>
+</div>
+
+<!-- Location Comparison dialog -->
+<div id="compareDialog" class="dialog" style="display:none;">
+  <div class="dialog-content">
+    <div class="dialog-header"><h2>Compare all models across up to 5 locations</h2></div>
+    <div class="dialog-body">
+      <p>The same date, calculation method, prayer routine, iqama, travel and sleep settings are applied to every location.</p>
+      <div class="compare-inputs">
+        <div class="compare-table">
+          <div class="row header">
+            <div class="cell use">Use</div>
+            <div class="cell country">Country</div>
+            <div class="cell city">City</div>
+          </div>
+          <div id="compareRows"></div>
+        </div>
+      </div>
+      <div class="compare-actions">
+        <div class="status" id="compareStatus"></div>
+        <button class="btn accent" id="runCompare">Compare all models</button>
+      </div>
+      <div class="compare-results-wrap">
+        <div id="compareResults"></div>
+      </div>
+    </div>
+    <div class="dialog-footer">
+      <button class="btn" id="cmpClose">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- PNG export menu -->
+<div id="pngDialog" class="dialog" style="display:none;">
+  <div class="dialog-content small">
+    <div class="dialog-header"><h2>Export as PNG</h2></div>
+    <div class="dialog-body">
+      <p>Current window captures exactly what you see. Full report creates one long image containing the key calculations, prayer routines, all model timelines and the comparison numbers.</p>
+      <button class="btn" id="exportCurrent">Export current window</button>
+      <button class="btn accent" id="exportFull">Export full report</button>
+    </div>
+    <div class="dialog-footer"><button class="btn" id="pngClose">Close</button></div>
+  </div>
+</div>
+
+<script src="prayer.js"></script>
+<script src="renderer.js"></script>
+</body>
+</html>
