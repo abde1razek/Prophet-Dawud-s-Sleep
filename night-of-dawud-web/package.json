@@ -1,0 +1,22 @@
+{
+  "name": "prophet-dawud-sleep",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Prophet Dawud Sleep — local Node server + browser UI",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "prayer",
+    "islamic",
+    "sleep",
+    "planner",
+    "dawud"
+  ],
+  "license": "MIT"
+}

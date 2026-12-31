@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Prophet Dawud Sleep</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="skipToContent">Skip to content</a>
+
+  <div class="print-only print-head" id="printHeader"></div>
+  <div class="print-only monthly-print" id="monthlyPrint"></div>
+
+  <header class="appbar">
+    <div class="appbar-inner">
+      <div class="brand">
+        <div class="ornament" aria-hidden="true"></div>
+        <div>
+          <h1 data-i18n="brand">Prophet Dawud Sleep</h1>
+          <div class="tagline" data-i18n="tagline">Sleep &amp; Qiyam planner built on the hadith of Dawud&rsquo;s night prayer</div>
+        </div>
+      </div>
+
+      <nav class="section-nav" aria-label="Sections" data-i18n-aria="ariaSections">
+        <a href="#overview" data-i18n="navOverview">Overview</a>
+        <a href="#modelsSection" data-i18n="navModels">Models</a>
+        <a href="#compareSection" data-i18n="navCompare">Compare</a>
+        <a href="#notes" data-i18n="navNotes">Notes</a>
+      </nav>
+
+      <div class="header-side">
+        <div class="header-meta">
+          <strong id="metaLocation">&mdash;</strong>
+          <span id="metaDate">&mdash;</span><br />
+          <span id="metaMethod">&mdash;</span>
+        </div>
+        <button class="lang-toggle" id="langToggle" type="button">العربية</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="panel settings-panel" id="settingsPanel" aria-labelledby="settingsHeading">
+      <div class="panel-head">
+        <div class="panel-title">
+          <h2 id="settingsHeading" data-i18n="settingsHeading">Location &amp; planning settings</h2>
+          <button class="panel-toggle" id="settingsToggle" type="button" aria-expanded="true" aria-controls="settingsBody">
+            <span class="chev" aria-hidden="true"></span>
+          </button>
+        </div>
+        <div class="status" id="status" role="status" aria-live="polite" data-i18n="statusLoading">Loading&hellip;</div>
+        <button class="btn retry-btn" id="retryBtn" type="button" hidden data-i18n="retry">Retry</button>
+      </div>
+
+      <button class="settings-summary" id="settingsSummary" type="button" hidden></button>
+
+      <div id="settingsBody">
+      <form id="settingsForm" autocomplete="off">
+        <div class="grid">
+          <div class="field f-country">
+            <label for="countrySelect" data-i18n="countryLabel">Country / territory</label>
+            <select id="countrySelect"></select>
+          </div>
+          <div class="field f-city">
+            <label for="cityFilter" data-i18n="cityLabel">City</label>
+            <div class="combobox" id="cityCombo">
+              <input
+                type="text"
+                id="cityFilter"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-expanded="false"
+                aria-controls="cityList"
+                aria-haspopup="listbox"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="Search cities&hellip;"
+                data-i18n-placeholder="citySearchPlaceholder"
+              />
+              <button class="combo-toggle" id="cityToggle" type="button" tabindex="-1" aria-label="Show cities" data-i18n-aria="ariaShowCities">&#9662;</button>
+              <ul class="combo-list" id="cityList" role="listbox" hidden></ul>
+            </div>
+            <select id="citySelect" hidden tabindex="-1" aria-hidden="true"></select>
+          </div>
+          <div class="field f-method">
+            <label for="methodSelect" data-i18n="methodLabel">Calculation method</label>
+            <select id="methodSelect"></select>
+            <div class="method-info" id="methodInfo"></div>
+          </div>
+
+          <div class="field f-date">
+            <label for="dateInput" data-i18n="nightStarting">Night starting</label>
+            <input type="date" id="dateInput" />
+          </div>
+          <div class="field f-travel">
+            <label for="travelMinutes" data-i18n="mosqueTravel">Mosque travel</label>
+            <div class="spin-row">
+              <input type="number" id="travelMinutes" min="0" max="120" step="1" value="10" />
+              <span class="unit" data-i18n="unitMin">min</span>
+            </div>
+          </div>
+          <div class="field f-sleep">
+            <label data-i18n="sleepPlanning">Sleep planning</label>
+            <div class="spin-row sleep-row">
+              <span class="sleep-item">
+                <span class="label" data-i18n="fallAsleep">Fall asleep</span>
+                <input type="number" id="sleepLatency" min="0" max="120" step="1" value="10" />
+                <span class="unit" data-i18n="unitMin">min</span>
+              </span>
+              <span class="sleep-item">
+                <span class="label" data-i18n="cycleLabel">Sleep cycle</span>
+                <input type="number" id="sleepCycle" min="60" max="120" step="5" value="90" />
+                <span class="unit" data-i18n="unitMin">min</span>
+              </span>
+            </div>
+          </div>
+          <div class="field f-actions actions">
+            <button class="btn accent" type="submit" id="fetchBtn" data-i18n="fetch">Fetch prayer times</button>
+            <button class="btn" type="button" id="resetBtn" data-i18n="reset">Reset</button>
+          </div>
+
+          <div class="field full">
+            <label data-i18n="prayerRoutine">Prayer routine</label>
+            <div class="prayer-rows">
+              <div class="prayer-row">
+                <span class="name" data-i18n="maghrib">Maghrib</span>
+                <span class="lbl" data-i18n="placeLabel">Place</span>
+                <select id="maghribPlace">
+                  <option value="Home" data-i18n="home">Home</option>
+                  <option value="Mosque" data-i18n="mosque">Mosque</option>
+                </select>
+                <span class="lbl" data-i18n="prayerLabel">Prayer</span>
+                <input type="number" id="maghribMinutes" min="5" max="15" step="1" value="10" />
+                <span class="unit" data-i18n="unitMin">min</span>
+                <span class="lbl" data-i18n="iqamaLabel">Iqama</span>
+                <input type="number" id="maghribIqama" min="0" max="60" step="1" value="10" />
+                <span class="unit" data-i18n="unitMin">min</span>
+              </div>
+              <div class="prayer-row">
+                <span class="name" data-i18n="isha">Isha</span>
+                <span class="lbl" data-i18n="placeLabel">Place</span>
+                <select id="ishaPlace">
+                  <option value="Home" data-i18n="home">Home</option>
+                  <option value="Mosque" data-i18n="mosque">Mosque</option>
+                </select>
+                <span class="lbl" data-i18n="prayerLabel">Prayer</span>
+                <input type="number" id="ishaMinutes" min="5" max="15" step="1" value="10" />
+                <span class="unit" data-i18n="unitMin">min</span>
+                <span class="lbl" data-i18n="iqamaLabel">Iqama</span>
+                <input type="number" id="ishaIqama" min="0" max="60" step="1" value="15" />
+                <span class="unit" data-i18n="unitMin">min</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </form>
+      </div>
+    </section>
+
+    <section class="overview" id="overview" aria-labelledby="glanceHeading">
+      <div class="section-head compact">
+        <h2 id="glanceHeading" data-i18n="glanceHeading">Night at a glance</h2>
+        <p data-i18n="glanceSub">The key times for this night, from Maghrib to Fajr.</p>
+      </div>
+      <div class="glance" id="glance"></div>
+    </section>
+
+    <section class="panel" id="prayerSection" aria-labelledby="prayerStripHeading">
+      <div class="strip-top">
+        <span class="label" id="prayerStripHeading" data-i18n="prayerTimes">Prayer times</span>
+        <span class="date" id="stripDate"></span>
+      </div>
+      <div class="prayer-cells" id="prayerCells"></div>
+    </section>
+
+    <section class="legend" aria-label="Timeline legend" data-i18n-aria="ariaLegend">
+      <span class="title" data-i18n="legend">Legend</span>
+      <span class="legend-item"><span class="dot" style="background:#7BC4A4"></span><span data-i18n="kindSleep">Sleep</span></span>
+      <span class="legend-item"><span class="dot" style="background:#D6B762"></span><span data-i18n="kindPrayer">Prayer / Qiyam</span></span>
+      <span class="legend-item"><span class="dot" style="background:#8391A2"></span><span data-i18n="kindAwake">Awake</span></span>
+      <span class="legend-item"><span class="dot" style="background:#78A8D8"></span><span data-i18n="kindTravel">Travel</span></span>
+      <span class="legend-item"><span class="dot" style="background:#E39B76"></span><span data-i18n="kindWait">Wait for iqama</span></span>
+      <span class="legend-item"><span class="dot" style="background:#B99BEA"></span><span data-i18n="kindCycle">Sleep cycle</span></span>
+    </section>
+
+    <section class="models-section" id="modelsSection" aria-labelledby="modelsHeading">
+      <div class="section-head with-actions">
+        <div class="section-head-copy">
+          <h2 id="modelsHeading" data-i18n="modelsHeading">The seven models</h2>
+          <p data-i18n="modelsIntro">Each model applies the hadith fractions differently. Hover a segment for its exact time and duration. Use &minus; / + to zoom a timeline, Ctrl + scroll over it, or double-click it to toggle zoom.</p>
+        </div>
+        <div class="export-actions" role="group" aria-label="Export report" data-i18n-aria="ariaExport">
+          <label class="export-field" for="exportMonth">
+            <span data-i18n="exportMonthLabel">Month</span>
+            <input id="exportMonth" type="month" aria-label="Report month" data-i18n-aria="exportMonthAria" />
+          </label>
+          <label class="export-field" for="exportModel">
+            <span data-i18n="exportModelLabel">Model</span>
+            <select id="exportModel" aria-label="Report model" data-i18n-aria="exportModelAria"></select>
+          </label>
+          <button class="btn export-btn" id="exportPngBtn" type="button" disabled title="Download the selected model&rsquo;s monthly report as a PNG image" data-i18n-title="exportPngTitle">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M4.5 19.5h15"/></svg>
+            <span data-i18n="exportPng">Export PNG</span>
+          </button>
+          <button class="btn export-btn" id="exportPdfBtn" type="button" disabled title="Print the selected model&rsquo;s monthly report or save it as PDF" data-i18n-title="exportPdfTitle">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V4h10v5"/><rect x="5" y="9" width="14" height="8" rx="1.5"/><path d="M7 14h10v6H7z"/></svg>
+            <span data-i18n="exportPdf">PDF</span>
+          </button>
+          <button class="retry-btn" id="exportRetryBtn" type="button" hidden data-i18n="retry">Retry</button>
+          <div class="status export-status" id="exportStatus" role="status" aria-live="polite"></div>
+        </div>
+      </div>
+      <div class="models-grid" id="models"></div>
+    </section>
+
+    <section class="panel compare-section" id="compareSection" aria-labelledby="compareHeading">
+      <div class="section-head compare-heading">
+        <h2 id="compareHeading" data-i18n="compareHeading">Compare locations</h2>
+        <p data-i18n="compareIntro">Run all seven models for up to five cities using the same date, calculation method, prayer routine and sleep settings as above.</p>
+      </div>
+
+      <div class="compare-head" aria-hidden="true">
+        <span data-i18n="compareUse">Include</span>
+        <span data-i18n="compareCountry">Country / territory</span>
+        <span data-i18n="compareCity">City</span>
+      </div>
+      <div class="compare-rows" id="compareRows"></div>
+
+      <div class="compare-actions">
+        <button class="btn accent" id="compareBtn" type="button" disabled data-i18n="compareRun">Compare locations</button>
+        <button class="btn" id="compareUseCurrentBtn" type="button" disabled data-i18n="compareUseCurrent">Use current location</button>
+        <button class="btn" id="compareRetryBtn" type="button" hidden data-i18n="retry">Retry</button>
+        <div class="status compare-status" id="compareStatus" role="status" aria-live="polite"></div>
+      </div>
+
+      <p class="compare-scroll-hint" id="compareScrollHint" hidden data-i18n="compareScrollHint">Swipe the graph or a table sideways to see everything.</p>
+
+      <div class="compare-results" id="compareResults"></div>
+    </section>
+
+    <section class="panel monthly-section" id="monthlyResults" aria-labelledby="monthlyHeading" hidden>
+      <div class="section-head monthly-head">
+        <div class="section-head-copy">
+          <h2 id="monthlyHeading" data-i18n="monthlyHeading">Monthly report</h2>
+          <p data-i18n="monthlyIntro">Choose a month and model above, then export PNG or print/PDF. Select a month to preview the report here.</p>
+        </div>
+      </div>
+      <div class="monthly-report-body" id="monthlyReportBody"></div>
+    </section>
+  </main>
+
+  <footer class="footer" id="notes">
+    <div class="footer-inner">
+      <div class="section-head">
+        <h2 data-i18n="footerHeading">Notes &amp; hadith</h2>
+        <p data-i18n="footerSub">Context, sources and the differences between prayer calculation methods.</p>
+      </div>
+
+      <div class="hadith" id="hadithText" data-i18n="hadith">Allah&rsquo;s Messenger (&#65018;) said: &ldquo;The most beloved prayer to Allah is that of David and the most beloved fasts to Allah are those of David. He used to sleep for half of the night and then pray for one third of the night and again sleep for its sixth part and used to fast on alternate days.&rdquo;</div>
+
+      <div class="note-grid">
+        <article class="note-card">
+          <h3 data-i18n="note1Title">How the night is measured</h3>
+          <p data-i18n="note1Text">The night runs from Maghrib to the next day&rsquo;s Fajr. Models&nbsp;1&ndash;6 use that full span for the half, third and sixth points. Model&nbsp;7 restarts the clock when the Isha prayer itself ends, so its fractions apply only to the remaining night.</p>
+        </article>
+        <article class="note-card">
+          <h3 data-i18n="note2Title">Why seven models</h3>
+          <p data-i18n="note2Text">No single arithmetic schedule fits every household. Some models subtract prayer and travel time, some credit the Maghrib&ndash;Isha period toward Qiyam, and one plans around fixed sleep cycles. They are planning aids meant to be compared, not competing rulings.</p>
+        </article>
+        <article class="note-card">
+          <h3 data-i18n="note3Title">Prayer times &amp; method</h3>
+          <p data-i18n="note3Text">Times come from the AlAdhan API using the calculation method you select. Methods genuinely differ by a few minutes, and local mosques may differ again. Always confirm with your own mosque timetable before relying on a schedule.</p>
+        </article>
+        <article class="note-card methods-card">
+          <h3 data-i18n="note4Title">Difference between calculation methods</h3>
+          <div class="table-wrap">
+            <table class="methods-table">
+              <thead>
+                <tr><th data-i18n="tableMethod">Method</th><th data-i18n="tableFajr">Fajr</th><th data-i18n="tableIsha">Isha</th><th data-i18n="tableUse">Common use</th></tr>
+              </thead>
+              <tbody id="methodRows"></tbody>
+            </table>
+          </div>
+          <p class="methods-explain" data-i18n-html="methodsExplain">
+            A larger Fajr angle puts the sun farther below the horizon, which makes Fajr <em>earlier</em>.
+            A larger Isha angle makes Isha <em>later</em>. Umm Al-Qura and the Gulf method instead fix Isha
+            at 90 minutes after Maghrib. Dhuhr and Asr are solar calculations and are essentially the same
+            across these presets; the app uses the API&rsquo;s default Shafi&lsquo;i Asr shadow factor.
+            Near high latitudes, where the sun may not reach the required angle, times depend on the
+            high-latitude rule and can diverge much more.
+          </p>
+        </article>
+        <article class="note-card">
+          <h3 data-i18n="note5Title">Sources</h3>
+          <p>
+            <span data-i18n="sourcesHadith">Hadith:</span> <a id="hadithLink" href="https://sunnah.com/bukhari:1131" target="_blank" rel="noreferrer"><span data-i18n="sourcesBukhari">Sahih al-Bukhari 1131</span></a><br />
+            <span data-i18n="sourcesPrayer">Prayer times:</span> <a href="https://aladhan.com/prayer-times-api" target="_blank" rel="noreferrer"><span data-i18n="sourcesApi">AlAdhan API</span></a><br />
+            <span data-i18n="sourcesCities">Country &amp; city data:</span> <a href="https://github.com/dr5hn/countries-states-cities-database" target="_blank" rel="noreferrer"><span data-i18n="sourcesCitiesName">countries-states-cities-database</span></a> (<span data-i18n="sourcesOdbL">ODbL 1.0</span>)<br />
+            <span data-i18n="sourcesProject">Project:</span> <a id="githubLink" href="https://github.com/abde1razek" target="_blank" rel="noreferrer">github.com/abde1razek</a>
+          </p>
+        </article>
+        <article class="note-card">
+          <h3 data-i18n="note6Title">Disclaimer</h3>
+          <p data-i18n="note6Text">This planner is a personal scheduling tool. It is not a religious ruling, and it does not replace consultation with a scholar or your local mosque. Sleep-cycle lengths are approximations; real cycles vary.</p>
+        </article>
+      </div>
+    </div>
+  </footer>
+
+  <button class="to-top" id="toTop" type="button" data-i18n-aria="ariaToTop" aria-label="Back to top" title="Back to top">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+  </button>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <div class="tooltip hidden" id="tooltip" role="tooltip"></div>
+
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
